@@ -632,16 +632,32 @@ class JavaDashApp {
     this.canvas.addEventListener('pointerup', releasePtr);
     this.canvas.addEventListener('pointercancel', releasePtr);
 
-    // Keyboard controls for PC
+    // Keyboard controls for PC & Android Back button
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (e.code === 'Escape' && this.mode !== 'play') {
+        if (!$('overlay-settings').classList.contains('hidden')) {
+          $('overlay-settings').classList.add('hidden');
+          return;
+        }
+        if (!$('overlay-stats').classList.contains('hidden')) {
+          $('overlay-stats').classList.add('hidden');
+          return;
+        }
+        if (this.mode !== 'menu') {
+          this._showScreen('menu');
+          return;
+        }
+        window.AndroidBridge?.exitApp?.();
+        return;
+      }
       if (this.mode === 'levels') {
         if (e.code === 'ArrowLeft') $('btn-prev-level').click();
         else if (e.code === 'ArrowRight') $('btn-next-level').click();
         else if (e.code === 'Space' || e.code === 'Enter') {
           e.preventDefault();
           if (this.levelTab === 'official') this.startOfficialLevel(LEVEL_METADATA[this.selectedIdx], false);
-        } else if (e.code === 'Escape') this._showScreen('menu');
+        }
         return;
       }
 

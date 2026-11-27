@@ -16,6 +16,16 @@ Play online (when GitHub Pages is enabled): `https://javohirshokirjonov58-spec.g
 - **Mashq Rejimi (Practice Mode)** va **Bosqich Muharriri (Level Editor)**: O'zingizning bosqichlaringizni yarating, sinab ko'ring, saqlang va kod orqali ulashing.
 - **Protsedural Web Audio Sintezator**: Har bir bosqich BPM tezligiga mos ritmik musiqa va ovoz effektlari.
 
+## Android APK yuklab olish va yig'ish
+
+- **Tayyor APK (Oflayn ishlaydi)**: GitHub Releases bo'limidan (`v1.0.0`) **`JavaDash.apk`** faylini yuklab olib telefoningizga o'rnatishingiz mumkin:
+  `https://github.com/javohirshokirjonov58-spec/Java_Dash/releases/latest`
+- **APK ni o'zingiz yig'ish**: `android/` katalogi tayyor Gradle loyihasini o'z ichiga oladi (GitHub Actions `.github/workflows/android-apk.yml` orqali avtomatik yig'iladi):
+  ```bash
+  cd android
+  ./gradlew assembleDebug
+  ```
+
 ## Mahalliy ishga tushirish / Local Development
 
 ```bash

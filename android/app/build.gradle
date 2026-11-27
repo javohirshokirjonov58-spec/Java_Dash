@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.javadash.game'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.javadash.game'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main {
+        assets.srcDirs = ['build/generatedAssets']
+    }
+
+    androidResources {
+        noCompress 'ttf', 'json', 'webmanifest'
+    }
+}
+
+tasks.register('copyWebGameAssets', Copy) {
+    def outDir = file("${projectDir}/build/generatedAssets/www")
+    doFirst {
+        delete outDir
+    }
+    from(file("${projectDir}/../..")) {
+        include 'index.html'
+        include 'manifest.webmanifest'
+        include 'styles/**'
+        include 'src/**'
+        include 'assets/**'
+    }
+    into outDir
+}
+
+preBuild.dependsOn(copyWebGameAssets)
