@@ -1,0 +1,12 @@
+{
+  "name": "java-dash",
+  "version": "1.0.0",
+  "description": "Java Dash — Rhythm Geometry Platformer powered by OpenGD physics and levels, adapted for desktop and mobile.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/engine.test.mjs",
+    "extract": "node tools/extract_opengd_data.mjs"
+  },
+  "license": "GPL-3.0-or-later"
+}

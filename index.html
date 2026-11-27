@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#287dff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Java Dash — Geometry Rhythm Platformer</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- MAIN MENU -->
+    <section id="screen-menu" class="screen">
+      <div class="menu-topbar">
+        <div class="pill-badge interactive" id="btn-menu-profile">
+          <span id="lbl-player-name">JavaDasher</span>
+          <span>★ <b id="lbl-stars">0</b></span>
+          <span>🪙 <b id="lbl-coins">0</b></span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-lang" class="icon-btn interactive" title="Language">UZ</button>
+          <button id="btn-settings" class="icon-btn interactive" title="Settings">⚙</button>
+        </div>
+      </div>
+
+      <div class="menu-center">
+        <div>
+          <h1 class="gd-title hero-logo">JAVA DASH</h1>
+          <p class="hero-sub" id="lbl-subtitle">OpenGD fizikasi asosida yaratilgan ritmik arkada</p>
+        </div>
+
+        <div class="main-actions interactive">
+          <button id="btn-garage" class="gd-btn blue">🎨 <span data-i18n="garage">IKONKALAR</span></button>
+          <button id="btn-play" class="gd-btn play-hero-btn">▶ <span data-i18n="play">O'YNASH</span></button>
+          <button id="btn-editor" class="gd-btn purple">🛠 <span data-i18n="editor">MUHARRIR</span></button>
+        </div>
+
+        <div class="sub-actions interactive">
+          <button id="btn-quick-play" class="gd-btn gold small">⚡ <span data-i18n="quickPlay">Tez Boshlash</span>: Stereo Madness</button>
+          <button id="btn-stats" class="gd-btn blue small">📊 <span data-i18n="stats">STATISTIKA</span></button>
+        </div>
+
+        <div class="controls-tip" id="lbl-controls-tip"></div>
+      </div>
+    </section>
+
+    <!-- LEVEL SELECT -->
+    <section id="screen-levels" class="screen hidden">
+      <div class="panel-header">
+        <button id="btn-levels-back" class="gd-btn small blue interactive">← <span data-i18n="back">ORQAGA</span></button>
+        <div class="gd-title" style="font-size:1.3rem;" data-i18n="levelsTitle">BOSQICHLAR</div>
+        <div class="pill-badge interactive">★ <b id="lbl-levels-stars">0</b></div>
+      </div>
+
+      <div class="tab-row interactive">
+        <button id="tab-official" class="tab-btn active" data-i18n="officialLevels">Rasmiy Bosqichlar</button>
+        <button id="tab-custom" class="tab-btn" data-i18n="customLevels">O'zimning Bosqichlarim</button>
+      </div>
+
+      <div class="carousel-wrap" id="level-carousel">
+        <button id="btn-prev-level" class="icon-btn nav-arrow interactive">◀</button>
+        <div id="level-card-host" class="level-card interactive"></div>
+        <button id="btn-next-level" class="icon-btn nav-arrow interactive">▶</button>
+      </div>
+
+      <div id="level-dots" class="level-dots interactive"></div>
+    </section>
+
+    <!-- GARAGE / ICON KIT -->
+    <section id="screen-garage" class="screen hidden">
+      <div class="modal-card interactive">
+        <div class="panel-header">
+          <button id="btn-garage-back" class="gd-btn small blue">← <span data-i18n="back">ORQAGA</span></button>
+          <div class="gd-title" style="font-size:1.25rem;" data-i18n="garage">IKONKALAR</div>
+          <div style="width:72px;"></div>
+        </div>
+
+        <div class="garage-preview-box">
+          <canvas id="garage-preview" width="120" height="80" style="cursor:pointer;"></canvas>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center;">
+            <label style="font-size:0.85rem;" data-i18n="playerName">O'yinchi ismi</label>
+            <input type="text" id="input-player-name" maxlength="16" />
+          </div>
+        </div>
+
+        <div id="garage-mode-tabs" class="tab-row" style="margin-top:12px; flex-wrap:wrap;"></div>
+        <div id="garage-icon-grid" class="icon-grid"></div>
+
+        <div style="margin-top:14px;">
+          <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;" data-i18n="primaryColor">Asosiy rang</div>
+          <div id="primary-color-grid" class="color-grid"></div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;" data-i18n="secondaryColor">Ikkilamchi rang</div>
+          <div id="secondary-color-grid" class="color-grid"></div>
+        </div>
+
+        <div class="settings-row" style="margin-top:10px;">
+          <span data-i18n="glow">Neon porlash</span>
+          <input type="checkbox" id="chk-glow" style="width:22px;height:22px;" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="trail">Iz effekti</span>
+          <select id="sel-trail">
+            <option value="0">Neon Ribbon</option>
+            <option value="1">Dashed Pulse</option>
+            <option value="2">Rainbow Spark</option>
+            <option value="3">Classic Squares</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL EDITOR -->
+    <section id="screen-editor" class="screen editor-shell hidden">
+      <div class="editor-topbar interactive">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="btn-ed-back" class="gd-btn small red">←</button>
+          <input type="text" id="ed-name" value="My Level" style="width:128px; font-size:0.84rem;" />
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button id="btn-ed-place" class="tab-btn active">✏</button>
+          <button id="btn-ed-erase" class="tab-btn">🧹</button>
+          <button id="btn-ed-pan" class="tab-btn">✋</button>
+          <button id="btn-ed-rot" class="tab-btn">↻</button>
+          <button id="btn-ed-flip" class="tab-btn">⇄</button>
+          <button id="btn-ed-test" class="gd-btn small">▶ <span data-i18n="testPlay">TEST</span></button>
+          <button id="btn-ed-save" class="gd-btn small blue">💾</button>
+          <button id="btn-ed-export" class="gd-btn small gold">📋</button>
+          <button id="btn-ed-clear" class="gd-btn small red">🗑</button>
+        </div>
+      </div>
+      <div class="editor-stage interactive">
+        <canvas id="editor-canvas"></canvas>
+      </div>
+      <div class="editor-palette interactive">
+        <div id="ed-cat-tabs" class="palette-items"></div>
+        <div id="ed-items" class="palette-items"></div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY HUD -->
+    <section id="screen-play" class="screen hidden">
+      <div class="hud-top">
+        <button id="btn-pause" class="icon-btn interactive" title="Pause">❚❚</button>
+        <div class="hud-progress-wrap">
+          <div class="hud-bar"><div id="hud-bar-fill" class="hud-bar-fill"></div></div>
+          <div id="hud-pct" class="hud-pct">0.00%</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-hud-hitbox" class="icon-btn interactive" title="Hitboxes">⌖</button>
+          <button id="btn-hud-restart" class="icon-btn interactive" title="Restart">↻</button>
+        </div>
+      </div>
+
+      <div class="hud-meta-row">
+        <span class="hud-chip" id="hud-attempt">Urinish #1</span>
+        <span class="hud-chip" id="hud-mode">Cube</span>
+        <span class="hud-chip" id="hud-speed">1x</span>
+        <span class="hud-chip" id="hud-practice-badge" style="display:none; background:rgba(6,95,70,0.85);">PRACTICE</span>
+      </div>
+
+      <div id="practice-controls" class="practice-controls hidden interactive">
+        <button id="btn-cp-add" class="practice-btn" title="Add Checkpoint (Z)">💎</button>
+        <button id="btn-cp-del" class="practice-btn del" title="Delete Checkpoint (X)">⌫</button>
+      </div>
+
+      <div id="mobile-tap-banner" class="mobile-tap-banner">SAKRASH / UCHISH UCHUN BOSING</div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="overlay-pause" class="overlay-backdrop hidden">
+      <div class="modal-card" style="max-width:440px; text-align:center;">
+        <h2 class="gd-title" style="margin-top:0;" data-i18n="paused">PAUZA</h2>
+        <div style="display:flex; flex-direction:column; gap:10px; margin:14px 0;">
+          <button id="btn-resume" class="gd-btn">▶ <span data-i18n="resume">DAVOM ETISH</span></button>
+          <button id="btn-pause-restart" class="gd-btn blue">↻ <span data-i18n="restart">QAYTA BOSHLASH</span></button>
+          <button id="btn-toggle-practice" class="gd-btn purple">💎 <span id="lbl-toggle-practice">Mashq Rejimi</span></button>
+          <button id="btn-pause-exit" class="gd-btn red">✕ <span data-i18n="exitMenu">MENYUGA CHIQISH</span></button>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="musicVol">Musiqa ovozi</span>
+          <input type="range" id="rng-pause-music" min="0" max="1" step="0.05" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="sfxVol">Effekt ovozi</span>
+          <input type="range" id="rng-pause-sfx" min="0" max="1" step="0.05" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="hitboxes">Hitbox ko'rsatish</span>
+          <input type="checkbox" id="chk-pause-hitbox" style="width:20px;height:20px;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL COMPLETE OVERLAY -->
+    <div id="overlay-complete" class="overlay-backdrop hidden">
+      <div class="modal-card" style="max-width:440px; text-align:center;">
+        <h2 id="lbl-complete-title" class="gd-title" style="color:#7dff00; margin-top:0;">BOSQICH TUGADI!</h2>
+        <p id="lbl-complete-quip" style="font-size:1.1rem; font-weight:800; color:#fbbf24; margin:4px 0 12px;"></p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:rgba(0,0,0,0.45); padding:12px; border-radius:12px; margin-bottom:14px;">
+          <div><div style="opacity:0.7;font-size:0.78rem;" data-i18n="attempt">Urinish</div><b id="end-attempts">1</b></div>
+          <div><div style="opacity:0.7;font-size:0.78rem;" data-i18n="jumps">Sakrash</div><b id="end-jumps">0</b></div>
+          <div><div style="opacity:0.7;font-size:0.78rem;" data-i18n="time">Vaqt</div><b id="end-time">0:00</b></div>
+          <div><div style="opacity:0.7;font-size:0.78rem;" data-i18n="coins">Tangalar</div><b id="end-coins">0/3</b></div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button id="btn-end-replay" class="gd-btn blue">↻</button>
+          <button id="btn-end-next" class="gd-btn">▶ NEXT</button>
+          <button id="btn-end-menu" class="gd-btn red">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS OVERLAY -->
+    <div id="overlay-settings" class="overlay-backdrop hidden">
+      <div class="modal-card" style="max-width:480px;">
+        <div class="panel-header">
+          <h2 class="gd-title" style="margin:0; font-size:1.25rem;" data-i18n="settings">SOZLAMALAR</h2>
+          <button id="btn-close-settings" class="icon-btn">✕</button>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="language">Til / Language</span>
+          <select id="sel-lang">
+            <option value="uz">O'zbekcha</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="musicVol">Musiqa ovozi</span>
+          <input type="range" id="rng-music" min="0" max="1" step="0.05" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="sfxVol">Effekt ovozi</span>
+          <input type="range" id="rng-sfx" min="0" max="1" step="0.05" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="autoRetry">Avto-qayta urinish</span>
+          <input type="checkbox" id="chk-auto-retry" style="width:20px;height:20px;" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="autoCheckpoint">Avto-checkpoint (Mashq)</span>
+          <input type="checkbox" id="chk-auto-cp" style="width:20px;height:20px;" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="hitboxes">Hitbox ko'rsatish</span>
+          <input type="checkbox" id="chk-hitboxes" style="width:20px;height:20px;" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="lowDetail">Yengil grafika (LDM)</span>
+          <input type="checkbox" id="chk-ldm" style="width:20px;height:20px;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS OVERLAY -->
+    <div id="overlay-stats" class="overlay-backdrop hidden">
+      <div class="modal-card" style="max-width:440px;">
+        <div class="panel-header">
+          <h2 class="gd-title" style="margin:0; font-size:1.25rem;" data-i18n="stats">STATISTIKA</h2>
+          <button id="btn-close-stats" class="icon-btn">✕</button>
+        </div>
+        <div id="stats-body" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div id="overlay-loading" class="overlay-backdrop">
+      <div class="modal-card" style="max-width:340px; text-align:center;">
+        <h2 class="gd-title" style="margin:0 0 8px;">JAVA DASH</h2>
+        <p id="lbl-loading" style="margin:0; opacity:0.85;">Yuklanmoqda...</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
